@@ -1,7 +1,14 @@
-import {expectType, expectError} from 'tsd';
+import {
+  expectType,
+  expectError,
+  expectAssignable,
+  expectNotAssignable,
+} from 'tsd';
 import {
   type Country,
   type Timezone,
+  type TimezoneName,
+  getAllTimezones,
   getCountriesForTimezone,
   getCountry,
   getCountryForTimezone,
@@ -11,6 +18,7 @@ import {
 
 declare const unknownString: string;
 declare const maybeNull: string | undefined;
+declare const unknownBoolean: boolean;
 
 // GetCountry tests
 expectType<Country>(getCountry('GB'));
@@ -54,3 +62,20 @@ expectType<Country | null>(getCountryForTimezone(unknownString));
 expectError(getCountryForTimezone(undefined));
 expectError(getCountryForTimezone(maybeNull));
 expectError(getCountryForTimezone(getCountryForTimezone));
+
+// GetAllTimezones tests
+expectType<Record<TimezoneName, Timezone>>(getAllTimezones({deprecated: true}));
+expectAssignable<Record<'Africa/Accra', Timezone>>(
+  getAllTimezones({deprecated: true}),
+);
+expectAssignable<Record<'Europe/Berlin', Timezone>>(getAllTimezones());
+expectAssignable<Partial<Record<TimezoneName, Timezone>>>(getAllTimezones());
+expectNotAssignable<Record<TimezoneName, Timezone>>(getAllTimezones());
+expectNotAssignable<Record<'Africa/Accra', Timezone>>(getAllTimezones());
+expectNotAssignable<Record<'Africa/Accra', Timezone>>(
+  getAllTimezones({deprecated: false}),
+);
+expectNotAssignable<Record<'Africa/Accra', Timezone>>(
+  getAllTimezones({deprecated: unknownBoolean}),
+);
+expectError(getAllTimezones({deprecated: 'yes'}));
