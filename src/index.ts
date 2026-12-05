@@ -83,7 +83,7 @@ export function getAllCountries(
  * Returns an object with the data of all timezones.
  * @param {Options} [options={}] - Optional configuration options.
  * @param {boolean} [options.deprecated] - Indicates if the result should include deprecated timezones or not.
- * @returns {Record<TimezoneName, Timezone>} Object with all timezones. Deprecated timezones are only included when `options.deprecated` is `true`.
+ * @returns Object with all timezones. Deprecated timezones are only included (and only typed as present) when `options.deprecated` is `true`.
  * @example
  * const ct = require("countries-and-timezones");
  *

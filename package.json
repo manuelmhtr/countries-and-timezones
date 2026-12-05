@@ -1,6 +1,6 @@
 {
   "name": "countries-and-timezones",
-  "version": "3.11.0",
+  "version": "3.12.0",
   "description": "Minimalistic library to work with countries and timezones data.",
   "main": "./dist/index.js",
   "module": "./esm/index.js",
@@ -29,6 +29,7 @@
     "release": "release-it",
     "test:unit": "vitest",
     "test:types": "tsd --files types/index.test-d.ts",
+    "test:types:built": "npm run build && tsd --files types/built.test-d.ts",
     "test": "npm run test:unit"
   },
   "repository": {
