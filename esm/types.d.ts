@@ -6,6 +6,8 @@ export declare type Country = {
 
 export declare type CountryCode = keyof typeof _default.countries;
 
+declare type CurrentTimezoneName = Exclude<TimezoneName, DeprecatedTimezoneName>;
+
 declare const _default: {
     "countries": {
         "AD": "Andorra",
@@ -931,6 +933,12 @@ declare const _default: {
     }
 };
 
+declare type DeprecatedTimezoneName = {
+    [Name in TimezoneName]: (typeof _default.timezones)[Name] extends {
+        r: number;
+    } ? Name : never;
+}[TimezoneName];
+
 /**
  * Returns an object with the data of all countries.
  * @param {Options} [options={}] - Optional configuration options.
@@ -963,7 +971,7 @@ export declare function getAllCountries(options?: Options): Record<CountryCode, 
  * Returns an object with the data of all timezones.
  * @param {Options} [options={}] - Optional configuration options.
  * @param {boolean} [options.deprecated] - Indicates if the result should include deprecated timezones or not.
- * @returns {Record<TimezoneName, Timezone>} Object with all timezones.
+ * @returns Object with all timezones. Deprecated timezones are only included (and only typed as present) when `options.deprecated` is `true`.
  * @example
  * const ct = require("countries-and-timezones");
  *
@@ -989,7 +997,11 @@ export declare function getAllCountries(options?: Options): Record<CountryCode, 
  * //   ...
  * // }
  */
-export declare function getAllTimezones(options?: Options): Record<TimezoneName, Timezone>;
+export declare function getAllTimezones(options: Options & {
+    deprecated: true;
+}): Record<TimezoneName, Timezone>;
+
+export declare function getAllTimezones(options?: Options): Record<CurrentTimezoneName, Timezone> & Partial<Record<DeprecatedTimezoneName, Timezone>>;
 
 /**
  * Returns a list of the countries that uses a timezone given its name.

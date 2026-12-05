@@ -1,7 +1,7 @@
 import type {CompressedTimezone, Timezone, TimezoneName} from '../../src';
 
 export const getDeprecatedTimezones = (
-  timezones: Record<TimezoneName, Timezone | CompressedTimezone>,
+  timezones: Partial<Record<TimezoneName, Timezone | CompressedTimezone>>,
 ) => {
   return (Object.keys(timezones) as TimezoneName[]).reduce<
     Record<TimezoneName, Timezone>

@@ -30,6 +30,13 @@ export type Options = {
   deprecated?: boolean;
 };
 
+type DeprecatedTimezoneName = {
+  [Name in TimezoneName]: (typeof data.timezones)[Name] extends {r: number}
+    ? Name
+    : never;
+}[TimezoneName];
+type CurrentTimezoneName = Exclude<TimezoneName, DeprecatedTimezoneName>;
+
 const totalTimezones = Object.keys(data.timezones).length;
 const countries = {} as Record<CountryCode, InternalCountry>;
 const timezones = {} as Record<TimezoneName, Timezone>;
@@ -76,7 +83,7 @@ export function getAllCountries(
  * Returns an object with the data of all timezones.
  * @param {Options} [options={}] - Optional configuration options.
  * @param {boolean} [options.deprecated] - Indicates if the result should include deprecated timezones or not.
- * @returns {Record<TimezoneName, Timezone>} Object with all timezones.
+ * @returns Object with all timezones. Deprecated timezones are only included (and only typed as present) when `options.deprecated` is `true`.
  * @example
  * const ct = require("countries-and-timezones");
  *
@@ -102,6 +109,13 @@ export function getAllCountries(
  * //   ...
  * // }
  */
+export function getAllTimezones(
+  options: Options & {deprecated: true},
+): Record<TimezoneName, Timezone>;
+export function getAllTimezones(
+  options?: Options,
+): Record<CurrentTimezoneName, Timezone> &
+  Partial<Record<DeprecatedTimezoneName, Timezone>>;
 export function getAllTimezones(
   options: Options = {},
 ): Record<TimezoneName, Timezone> {

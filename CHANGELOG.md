@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.12.0] - 2026-12-04
+
+### Fixed
+
+- `getAllTimezones()` return type now matches its output: without `{deprecated: true}`, deprecated timezone names are typed as optional keys ([#164](https://github.com/manuelmhtr/countries-and-timezones/issues/164)). Code that annotates the default call as `Record<TimezoneName, Timezone>` no longer compiles; pass `{deprecated: true}` if you need every key.
+
 ### [3.11.0](https://github.com/jcfranco/countries-and-timezones/compare/v3.10.0...v3.11.0) (2026-10-16)
 
 ### Changed

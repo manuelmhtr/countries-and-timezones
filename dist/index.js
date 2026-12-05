@@ -365,36 +365,6 @@
 			return Object.assign(previous, { [id]: getCountry(id, options) });
 		}, {});
 	}
-	/**
-	* Returns an object with the data of all timezones.
-	* @param {Options} [options={}] - Optional configuration options.
-	* @param {boolean} [options.deprecated] - Indicates if the result should include deprecated timezones or not.
-	* @returns {Record<TimezoneName, Timezone>} Object with all timezones.
-	* @example
-	* const ct = require("countries-and-timezones");
-	*
-	* const timezones = ct.getAllTimezones();
-	* console.log(timezones);
-	*
-	* // Prints:
-	* // {
-	* //   "Africa/Abidjan": {
-	* //     "name": "Africa/Abidjan",
-	* //     "countries": [
-	* //       "CI", "BF", "GH",
-	* //       "GM", "GN", "ML",
-	* //       "MR", "SH", "SL",
-	* //       "SN", "TG"
-	* //     ],
-	* //     "utcOffset": 0,
-	* //     "utcOffsetStr": "+00:00",
-	* //     "dstOffset": 0,
-	* //     "dstOffsetStr": "+00:00",
-	* //     "aliasOf": null
-	* //   },
-	* //   ...
-	* // }
-	*/
 	function getAllTimezones(options = {}) {
 		if (totalTimezones !== memoizedTimezones) for (const name of Object.keys(data_default.timezones)) getTimezone(name);
 		return deliverTimezones(timezones, options);
