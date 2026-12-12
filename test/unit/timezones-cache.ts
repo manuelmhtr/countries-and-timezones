@@ -54,4 +54,17 @@ describe('Timezones cache', () => {
     ct.getAllTimezones();
     expect(buildTimezone).toHaveBeenCalledTimes(totalTimezones);
   });
+
+  it('should not walk the timezones data again once all timezones are cached', async () => {
+    const {default: data} = await import('../../src/data.json');
+    ct.getAllTimezones();
+    const keys = vi.spyOn(Object, 'keys');
+    ct.getAllTimezones();
+    ct.getAllTimezones({deprecated: true});
+    const walks = keys.mock.calls.filter(
+      ([object]) => object === data.timezones,
+    ).length;
+    keys.mockRestore();
+    expect(walks).toBe(0);
+  });
 });

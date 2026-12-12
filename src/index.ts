@@ -196,7 +196,7 @@ export function getTimezone(name: TimezoneName | string): Timezone | null {
 function memoizeTimezone(timezone: Timezone | null): void {
   if (!timezone) return;
   timezones[timezone.name] = timezone;
-  memoizedTimezones = Object.keys(timezone).length;
+  memoizedTimezones++;
 }
 
 /**
