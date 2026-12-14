@@ -58,6 +58,13 @@ describe('.getTimezone', () => {
     expect(result).to.be.eql(null);
   });
 
+  it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+    'should return null for "%s"',
+    (name) => {
+      expect(ct.getTimezone(name)).to.be.eql(null);
+    },
+  );
+
   it('calculates utcOffsetStr correctly when is not a module of 60', () => {
     const result = ct.getTimezone('Pacific/Marquesas');
     expect(result.utcOffset).to.be.eql(-570);

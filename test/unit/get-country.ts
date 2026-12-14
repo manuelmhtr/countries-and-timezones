@@ -120,4 +120,12 @@ describe('.getCountry', () => {
     const result = ct.getCountry('NOT_EXISTENT_COUNTRY');
     expect(result).to.be.eql(null);
   });
+
+  it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+    'should return null for "%s"',
+    (id) => {
+      expect(ct.getCountry(id)).to.be.eql(null);
+      expect(ct.getCountry(id, {deprecated: true})).to.be.eql(null);
+    },
+  );
 });

@@ -1,10 +1,12 @@
 import type {CountriesAndTimezonesData} from '../types/internal';
+import hasOwn from './has-own';
 import type {Timezone, TimezoneName} from '.';
 
 export default function buildTimezone(
   data: CountriesAndTimezonesData,
   name: TimezoneName | string,
 ): Timezone | null {
+  if (!hasOwn(data.timezones, name)) return null;
   const timezone = data.timezones[name as TimezoneName];
   if (!timezone) return null;
 
