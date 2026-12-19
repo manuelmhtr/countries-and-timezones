@@ -6,6 +6,8 @@
 
 > Look up countries and their timezones, and timezones and their countries. Small, dependency-free, and kept up to date with the [IANA Time Zone Database](https://www.iana.org/time-zones).
 
+**[Try the live demo →](https://manuelmhtr.github.io/countries-and-timezones/)**
+
 ```javascript
 import ct from "countries-and-timezones";
 

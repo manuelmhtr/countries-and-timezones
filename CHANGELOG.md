@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [3.13.0] - 2026-12-19
 
+### Added
+
+- [Live demo](https://manuelmhtr.github.io/countries-and-timezones/) to try the library in the browser: search countries and timezones, see live local times, and view the matching library calls and their output. It is published to GitHub Pages from `demo/`.
+
 ### Fixed
 
 - `getCountry()`, `getTimezone()` and `getTimezonesForCountry()` return `null` for names inherited from `Object.prototype`, such as `constructor`, `toString` or `__proto__`, instead of an empty object or array ([#170](https://github.com/manuelmhtr/countries-and-timezones/pull/170)).

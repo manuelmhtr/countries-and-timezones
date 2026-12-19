@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>countries-and-timezones · Demo</title>
+    <meta
+      name="description"
+      content="Try countries-and-timezones in your browser: look up countries, their timezones and live local times."
+    />
+    <meta name="color-scheme" content="dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>"
+    />
+    <style>
+      :root {
+        --bg: #0a0c11;
+        --surface: #11151d;
+        --surface-2: #161b25;
+        --border: #222a38;
+        --text: #e7eaf0;
+        --muted: #8a93a6;
+        --accent: #8b7bff;
+        --accent-2: #2dd4bf;
+        --warn: #f5b454;
+        --radius: 14px;
+        --mono:
+          ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            1000px 500px at 15% -10%,
+            rgba(139, 123, 255, 0.16),
+            transparent 60%
+          ),
+          radial-gradient(
+            800px 400px at 100% 0%,
+            rgba(45, 212, 191, 0.1),
+            transparent 60%
+          ),
+          var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Header */
+      header {
+        padding: 56px 0 28px;
+        text-align: center;
+      }
+
+      .links {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-bottom: 22px;
+        font-size: 14px;
+      }
+
+      .links a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .links a:hover {
+        color: var(--text);
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(30px, 5vw, 46px);
+        letter-spacing: -0.03em;
+        background: linear-gradient(
+          90deg,
+          var(--text),
+          var(--accent) 60%,
+          var(--accent-2)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tagline {
+        margin: 0 auto 22px;
+        max-width: 560px;
+        color: var(--muted);
+        font-size: 17px;
+      }
+
+      .install {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 8px 8px 16px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+
+      .install .dollar {
+        color: var(--muted);
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        border-radius: 999px;
+        padding: 6px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+
+      .btn:hover {
+        border-color: var(--accent);
+      }
+
+      /* Search */
+      .search {
+        position: relative;
+        margin: 18px auto 12px;
+        max-width: 680px;
+      }
+
+      .search input {
+        width: 100%;
+        padding: 16px 18px 16px 48px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 16px;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      .search input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(139, 123, 255, 0.15);
+      }
+
+      .search .icon {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .results {
+        position: absolute;
+        z-index: 10;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: 6px;
+        list-style: none;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      }
+
+      .results:empty {
+        display: none;
+      }
+
+      .results li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .results li[aria-selected="true"] {
+        background: var(--surface-2);
+      }
+
+      .results .kind {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 0 auto 34px;
+        max-width: 680px;
+      }
+
+      .chip {
+        border: 1px solid var(--border);
+        background: transparent;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+        transition:
+          color 0.15s,
+          border-color 0.15s;
+      }
+
+      .chip:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+
+      .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle input {
+        appearance: none;
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--border);
+        position: relative;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .toggle input::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--text);
+        transition: transform 0.15s;
+      }
+
+      .toggle input:checked {
+        background: var(--accent);
+      }
+
+      .toggle input:checked::after {
+        transform: translateX(14px);
+      }
+
+      .sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+      }
+
+      /* Panels */
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+        margin-bottom: 48px;
+      }
+
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 22px;
+        min-width: 0;
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .flag {
+        font-size: 44px;
+        line-height: 1;
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.01em;
+        word-break: break-word;
+      }
+
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        margin-right: 6px;
+      }
+
+      .badge.warn {
+        color: var(--warn);
+        border-color: rgba(245, 180, 84, 0.4);
+      }
+
+      .badge.ok {
+        color: var(--accent-2);
+        border-color: rgba(45, 212, 191, 0.4);
+      }
+
+      .clock {
+        font-family: var(--mono);
+        font-size: 40px;
+        letter-spacing: -0.02em;
+        margin: 4px 0 2px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 18px 0;
+      }
+
+      .stat {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--surface-2);
+      }
+
+      .stat b {
+        display: block;
+        font-family: var(--mono);
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .label {
+        margin: 18px 0 8px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .rows {
+        display: grid;
+        gap: 6px;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: var(--surface-2);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+
+      .row:hover {
+        border-color: var(--accent);
+      }
+
+      .row .name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .row .time {
+        font-family: var(--mono);
+        color: var(--text);
+      }
+
+      .row .off {
+        font-family: var(--mono);
+        color: var(--muted);
+        font-size: 13px;
+        min-width: 52px;
+        text-align: right;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 40px 10px;
+      }
+
+      /* Code panel */
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .tab {
+        border: 1px solid var(--border);
+        background: transparent;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .tab[aria-selected="true"] {
+        color: var(--text);
+        border-color: var(--accent);
+        background: rgba(139, 123, 255, 0.12);
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        border-radius: 10px;
+        background: #0b0e14;
+        border: 1px solid var(--border);
+        font: 13px/1.6 var(--mono);
+        overflow: auto;
+        max-height: 520px;
+      }
+
+      .call {
+        margin-bottom: 10px;
+        color: var(--text);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .j-key {
+        color: #a5b4fc;
+      }
+
+      .j-str {
+        color: #86efac;
+      }
+
+      .j-num {
+        color: #fbbf24;
+      }
+
+      .j-lit {
+        color: #f472b6;
+      }
+
+      .j-fn {
+        color: var(--accent-2);
+      }
+
+      footer {
+        padding: 0 0 40px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <nav class="links">
+          <a href="https://github.com/manuelmhtr/countries-and-timezones"
+            >GitHub</a
+          >
+          <a href="https://www.npmjs.com/package/countries-and-timezones"
+            >npm</a
+          >
+          <a href="https://github.com/manuelmhtr/countries-and-timezones#api"
+            >API docs</a
+          >
+        </nav>
+        <h1>countries-and-timezones</h1>
+        <p class="tagline">
+          Look up countries and their timezones, and timezones and their
+          countries. Small, dependency-free and always up to date with the IANA
+          database.
+        </p>
+        <div class="install">
+          <span
+            ><span class="dollar">$</span> npm install
+            countries-and-timezones</span
+          >
+          <button class="btn" id="copy" type="button">Copy</button>
+        </div>
+      </header>
+
+      <div class="search">
+        <svg
+          class="icon"
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          id="q"
+          type="search"
+          placeholder="Search a country or timezone: Mexico, JP, Europe/Paris…"
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="results"
+          aria-label="Search a country or timezone"
+        />
+        <ul class="results" id="results" role="listbox"></ul>
+      </div>
+
+      <div class="controls">
+        <button class="chip" type="button" id="mine">📍 My timezone</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="chip" type="button" data-country="MX">Mexico</button>
+        <button class="chip" type="button" data-country="JP">Japan</button>
+        <button class="chip" type="button" data-timezone="Europe/Zurich">
+          Europe/Zurich
+        </button>
+        <button class="chip" type="button" data-timezone="Asia/Kolkata">
+          Asia/Kolkata
+        </button>
+        <span class="sep" aria-hidden="true"></span>
+        <label class="toggle">
+          <input type="checkbox" id="deprecated" />
+          Include deprecated
+        </label>
+      </div>
+
+      <main class="grid">
+        <section class="card" id="detail" aria-live="polite"></section>
+        <section class="card">
+          <div class="tabs" id="tabs" role="tablist"></div>
+          <pre><div class="call" id="call"></div><code id="output"></code></pre>
+        </section>
+      </main>
+
+      <footer>
+        <span id="meta"></span> · MIT ·
+        <a href="https://github.com/manuelmhtr/countries-and-timezones"
+          >Source</a
+        >
+      </footer>
+    </div>
+
+    <script src="index.min.js"></script>
+    <script>
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const state = { deprecated: false, selection: null, tab: 0 };
+
+      // Build DOM nodes without innerHTML, so no data is ever parsed as HTML.
+      function h(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+          if (key === "class") node.className = value;
+          else if (key === "dataset") Object.assign(node.dataset, value);
+          else if (key.startsWith("on"))
+            node.addEventListener(key.slice(2), value);
+          else node.setAttribute(key, value);
+        }
+
+        for (const child of children.flat()) {
+          if (child !== null && child !== undefined && child !== false)
+            node.append(child instanceof Node ? child : String(child));
+        }
+
+        return node;
+      }
+
+      // Replace a node's content; nested arrays and empty values are allowed.
+      function fill(node, ...children) {
+        node.replaceChildren(
+          ...children
+            .flat(Infinity)
+            .filter((c) => c !== null && c !== undefined && c !== false),
+        );
+      }
+
+      const flag = (code) =>
+        String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0)));
+
+      const normalize = (text) =>
+        text
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[_/]/g, " ")
+          .toLowerCase()
+          .trim();
+
+      // Live local time and current offset, from the browser's Intl data.
+      const formatters = new Map();
+      function now(timeZone) {
+        try {
+          if (!formatters.has(timeZone)) {
+            formatters.set(timeZone, {
+              time: new Intl.DateTimeFormat(undefined, {
+                timeZone,
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              }),
+              day: new Intl.DateTimeFormat(undefined, {
+                timeZone,
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              }),
+              offset: new Intl.DateTimeFormat("en-US", {
+                timeZone,
+                timeZoneName: "longOffset",
+              }),
+            });
+          }
+
+          const f = formatters.get(timeZone);
+          const date = new Date();
+          const zone = f.offset
+            .formatToParts(date)
+            .find((part) => part.type === "timeZoneName").value;
+          return {
+            time: f.time.format(date),
+            day: f.day.format(date),
+            offset: zone === "GMT" ? "+00:00" : zone.replace("GMT", ""),
+          };
+        } catch {
+          return null; // The browser doesn't know this zone.
+        }
+      }
+
+      // Search index over every country and timezone.
+      const countries = Object.values(ct.getAllCountries());
+      const timezones = Object.values(ct.getAllTimezones({ deprecated: true }));
+      const index = [
+        ...countries.map((c) => ({
+          type: "country",
+          id: c.id,
+          label: c.name,
+          keys: [normalize(c.name), c.id.toLowerCase()],
+        })),
+        ...timezones.map((t) => ({
+          type: "timezone",
+          id: t.name,
+          label: t.name,
+          deprecated: Boolean(t.deprecated),
+          keys: [normalize(t.name)],
+        })),
+      ];
+
+      function search(query) {
+        const q = normalize(query);
+        if (!q) return [];
+        const scored = [];
+        for (const item of index) {
+          if (item.deprecated && !state.deprecated) continue;
+          let score = 0;
+          for (const key of item.keys) {
+            if (key === q) score = Math.max(score, 3);
+            else if (key.startsWith(q) || key.includes(" " + q))
+              score = Math.max(score, 2);
+            else if (key.includes(q)) score = Math.max(score, 1);
+          }
+
+          if (score) scored.push({ item, score });
+        }
+
+        return scored
+          .sort(
+            (a, b) =>
+              b.score - a.score || a.item.label.localeCompare(b.item.label),
+          )
+          .slice(0, 8)
+          .map((entry) => entry.item);
+      }
+
+      // Results dropdown with keyboard navigation.
+      const input = $("#q");
+      const list = $("#results");
+      let matches = [];
+      let active = 0;
+
+      function renderResults() {
+        list.replaceChildren(
+          ...matches.map((item, i) =>
+            h(
+              "li",
+              {
+                role: "option",
+                "aria-selected": String(i === active),
+                onmousedown(event) {
+                  event.preventDefault();
+                  pick(item);
+                },
+              },
+              item.type === "country" ? flag(item.id) : "🕒",
+              h("span", {}, item.label),
+              item.type === "country" && h("span", { class: "sub" }, item.id),
+              item.deprecated &&
+                h("span", { class: "badge warn" }, "deprecated"),
+              h("span", { class: "kind" }, item.type),
+            ),
+          ),
+        );
+        input.setAttribute("aria-expanded", String(matches.length > 0));
+      }
+
+      function pick(item) {
+        select(item.type, item.id);
+        input.value = "";
+        matches = [];
+        renderResults();
+        input.blur();
+      }
+
+      input.addEventListener("input", () => {
+        matches = search(input.value);
+        active = 0;
+        renderResults();
+      });
+      input.addEventListener("keydown", (event) => {
+        if (!matches.length) return;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          active = (active + step + matches.length) % matches.length;
+          renderResults();
+        } else if (event.key === "Enter") {
+          pick(matches[active]);
+        } else if (event.key === "Escape") {
+          matches = [];
+          renderResults();
+        }
+      });
+      input.addEventListener("blur", () => {
+        matches = [];
+        renderResults();
+      });
+
+      // Selection: the friendly card and the matching library calls.
+      function select(type, id, { updateHash = true } = {}) {
+        const exists =
+          type === "country" ? ct.getCountry(id) : ct.getTimezone(id);
+        if (!exists) return false;
+        state.selection = { type, id };
+        state.tab = 0;
+        if (updateHash)
+          history.replaceState(
+            null,
+            "",
+            "#" + type + "=" + encodeURIComponent(id),
+          );
+        render();
+        return true;
+      }
+
+      function options() {
+        return state.deprecated ? { deprecated: true } : undefined;
+      }
+
+      function calls() {
+        const { type, id } = state.selection;
+        const opts = options();
+        if (type === "country") {
+          return [
+            ["getCountry", [id, opts], ct.getCountry(id, opts)],
+            [
+              "getTimezonesForCountry",
+              [id, opts],
+              ct.getTimezonesForCountry(id, opts),
+            ],
+          ];
+        }
+
+        return [
+          ["getTimezone", [id], ct.getTimezone(id)],
+          [
+            "getCountriesForTimezone",
+            [id, opts],
+            ct.getCountriesForTimezone(id, opts),
+          ],
+          [
+            "getCountryForTimezone",
+            [id, opts],
+            ct.getCountryForTimezone(id, opts),
+          ],
+        ];
+      }
+
+      function render() {
+        if (!state.selection) return;
+        if (state.selection.type === "country")
+          renderCountry(state.selection.id);
+        else renderTimezone(state.selection.id);
+        renderCode();
+      }
+
+      function timezoneRow(tz) {
+        const live = now(tz.name);
+        return h(
+          "button",
+          {
+            class: "row",
+            type: "button",
+            onclick: () => select("timezone", tz.name),
+          },
+          h("span", { class: "name" }, tz.name),
+          h(
+            "span",
+            { class: "time", dataset: { clock: tz.name } },
+            live ? live.time : "—",
+          ),
+          h("span", { class: "off" }, tz.utcOffsetStr),
+        );
+      }
+
+      function countryChip(code) {
+        const country = ct.getCountry(code);
+        return h(
+          "button",
+          {
+            class: "chip",
+            type: "button",
+            onclick: () => select("country", code),
+          },
+          flag(code) + " " + country.name,
+        );
+      }
+
+      function renderCountry(id) {
+        const country = ct.getCountry(id, options());
+        const zones = ct.getTimezonesForCountry(id, options());
+        fill(
+          $("#detail"),
+          h(
+            "div",
+            { class: "card-head" },
+            h(
+              "span",
+              { class: "flag", "aria-hidden": "true" },
+              flag(country.id),
+            ),
+            h(
+              "div",
+              {},
+              h("h2", {}, country.name),
+              h("span", { class: "sub" }, "Country · " + country.id),
+            ),
+          ),
+          h(
+            "div",
+            { class: "label" },
+            zones.length === 1 ? "1 timezone" : zones.length + " timezones",
+          ),
+          zones.length
+            ? h("div", { class: "rows" }, zones.map(timezoneRow))
+            : h(
+                "p",
+                { class: "sub" },
+                "No current timezones. Turn on “Include deprecated” to see older names.",
+              ),
+        );
+      }
+
+      function renderTimezone(name) {
+        const tz = ct.getTimezone(name);
+        const live = now(name);
+        const hasDst = tz.utcOffset !== tz.dstOffset;
+        let status = null;
+        if (live && hasDst) {
+          status =
+            live.offset === tz.dstOffsetStr
+              ? h("span", { class: "badge ok" }, "DST in effect")
+              : h("span", { class: "badge" }, "Standard time");
+        }
+
+        fill(
+          $("#detail"),
+          h(
+            "div",
+            { class: "card-head" },
+            h("span", { class: "flag", "aria-hidden": "true" }, "🕒"),
+            h(
+              "div",
+              {},
+              h("h2", {}, tz.name),
+              h("span", { class: "sub" }, "Timezone"),
+            ),
+          ),
+          h(
+            "div",
+            {},
+            tz.deprecated && h("span", { class: "badge warn" }, "deprecated"),
+            tz.aliasOf &&
+              h(
+                "button",
+                {
+                  class: "chip",
+                  type: "button",
+                  onclick: () => select("timezone", tz.aliasOf),
+                },
+                "alias of " + tz.aliasOf,
+              ),
+          ),
+          live
+            ? [
+                h(
+                  "div",
+                  { class: "clock", dataset: { clock: name } },
+                  live.time,
+                ),
+                h(
+                  "div",
+                  { class: "sub" },
+                  live.day,
+                  " · UTC",
+                  live.offset,
+                  " ",
+                  status,
+                ),
+              ]
+            : h(
+                "p",
+                { class: "sub" },
+                "Your browser has no live clock for this zone.",
+              ),
+          h(
+            "div",
+            { class: "stats" },
+            h(
+              "div",
+              { class: "stat" },
+              h("span", { class: "sub" }, "Standard offset"),
+              h("b", {}, tz.utcOffsetStr),
+            ),
+            h(
+              "div",
+              { class: "stat" },
+              h("span", { class: "sub" }, "DST offset"),
+              h("b", {}, hasDst ? tz.dstOffsetStr : "No DST"),
+            ),
+          ),
+          h("div", { class: "label" }, "Countries"),
+          tz.countries.length
+            ? h("div", { class: "tags" }, tz.countries.map(countryChip))
+            : h("p", { class: "sub" }, "Not tied to any country."),
+        );
+      }
+
+      // Code panel: the call, then its JSON output with light highlighting.
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+      }
+
+      function highlight(json) {
+        return escapeHtml(json).replace(
+          /(&#34;(?:[^&]|&(?!#34;))*?&#34;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b|\b(true|false|null)\b/g,
+          (match, string, colon, number, literal) => {
+            if (string)
+              return colon
+                ? '<span class="j-key">' + string + "</span>" + colon
+                : '<span class="j-str">' + string + "</span>";
+            if (number) return '<span class="j-num">' + number + "</span>";
+            return '<span class="j-lit">' + literal + "</span>";
+          },
+        );
+      }
+
+      function renderCode() {
+        const all = calls();
+        $("#tabs").replaceChildren(
+          ...all.map(([fn], i) =>
+            h(
+              "button",
+              {
+                class: "tab",
+                type: "button",
+                role: "tab",
+                "aria-selected": String(i === state.tab),
+                onclick() {
+                  state.tab = i;
+                  renderCode();
+                },
+              },
+              fn,
+            ),
+          ),
+        );
+        const [fn, args, result] = all[state.tab];
+        const shown = args
+          .filter((arg) => arg !== undefined)
+          .map((arg) =>
+            typeof arg === "string"
+              ? JSON.stringify(arg)
+              : "{ deprecated: true }",
+          );
+        $("#call").replaceChildren(
+          h("span", { class: "j-fn" }, "ct." + fn),
+          "(" + shown.join(", ") + ")",
+        );
+        $("#output").innerHTML = highlight(JSON.stringify(result, null, 2));
+      }
+
+      // Live clocks.
+      setInterval(() => {
+        for (const node of document.querySelectorAll("[data-clock]")) {
+          const live = now(node.dataset.clock);
+          if (live) node.textContent = live.time;
+        }
+      }, 1000);
+
+      // Controls.
+      $("#deprecated").addEventListener("change", (event) => {
+        state.deprecated = event.target.checked;
+        render();
+      });
+      for (const chip of document.querySelectorAll("[data-country]"))
+        chip.addEventListener("click", () =>
+          select("country", chip.dataset.country),
+        );
+      for (const chip of document.querySelectorAll("[data-timezone]"))
+        chip.addEventListener("click", () =>
+          select("timezone", chip.dataset.timezone),
+        );
+
+      const myZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      $("#mine").addEventListener("click", () => {
+        if (!select("timezone", myZone)) select("timezone", "Etc/UTC");
+      });
+
+      $("#copy").addEventListener("click", async (event) => {
+        try {
+          await navigator.clipboard.writeText(
+            "npm install countries-and-timezones",
+          );
+          event.target.textContent = "Copied";
+          setTimeout(() => (event.target.textContent = "Copy"), 1500);
+        } catch {}
+      });
+
+      $("#meta").textContent =
+        countries.length + " countries · " + timezones.length + " timezones";
+
+      // Start from the link (#country=MX, #timezone=Asia/Tokyo) or the visitor's zone.
+      function fromHash() {
+        const match = /^#(country|timezone)=(.+)$/.exec(location.hash);
+        if (match) {
+          try {
+            if (
+              select(match[1], decodeURIComponent(match[2]), {
+                updateHash: false,
+              })
+            )
+              return;
+          } catch {}
+        }
+
+        if (!select("timezone", myZone, { updateHash: false }))
+          select("country", "US", { updateHash: false });
+      }
+
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
+    </script>
+  </body>
+</html>
