@@ -5,6 +5,7 @@ import type {
 import data from './data.json';
 import buildCountry from './build-country';
 import buildTimezone from './build-timezone';
+import hasOwn from './has-own';
 
 export type CountryCode = keyof typeof data.countries;
 export type TimezoneName = keyof typeof data.timezones;
@@ -152,9 +153,11 @@ export function getCountry(
   id: CountryCode | string,
   options: Options = {},
 ): Country | null {
-  if (!countries[id as CountryCode])
+  if (!hasOwn(countries, id))
     memoizeCountry(buildCountry(data as CountriesAndTimezonesData, id));
-  return deliverCountry(countries[id as CountryCode], options);
+  return hasOwn(countries, id)
+    ? deliverCountry(countries[id as CountryCode], options)
+    : null;
 }
 
 function memoizeCountry(country: InternalCountry | null): void {
@@ -186,11 +189,9 @@ export function getTimezone(name: string): Timezone | null;
  * // }
  */
 export function getTimezone(name: TimezoneName | string): Timezone | null {
-  if (!timezones[name as TimezoneName])
+  if (!hasOwn(timezones, name))
     memoizeTimezone(buildTimezone(data as CountriesAndTimezonesData, name));
-  return timezones[name as TimezoneName]
-    ? {...timezones[name as TimezoneName]}
-    : null;
+  return hasOwn(timezones, name) ? {...timezones[name as TimezoneName]} : null;
 }
 
 function memoizeTimezone(timezone: Timezone | null): void {

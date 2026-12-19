@@ -132,4 +132,11 @@ describe('.getTimezonesForCountry', () => {
     const result = ct.getTimezonesForCountry('NOT_EXISTENT_COUNTRY');
     expect(result).to.be.eql(null);
   });
+
+  it.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+    'should return null for "%s"',
+    (id) => {
+      expect(ct.getTimezonesForCountry(id)).to.be.eql(null);
+    },
+  );
 });

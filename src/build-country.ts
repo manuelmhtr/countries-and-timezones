@@ -2,6 +2,7 @@ import type {
   CountriesAndTimezonesData,
   InternalCountry,
 } from '../types/internal';
+import hasOwn from './has-own';
 import type {Country, CountryCode, TimezoneName} from '.';
 
 let timezonesMap;
@@ -10,6 +11,7 @@ export default function buildCountry(
   data: CountriesAndTimezonesData,
   id: CountryCode | string,
 ): InternalCountry | null {
+  if (!hasOwn(data.countries, id)) return null;
   const name = data.countries[id as CountryCode];
   if (!name) return null;
 
