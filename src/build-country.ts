@@ -13,7 +13,6 @@ export default function buildCountry(
 ): InternalCountry | null {
   if (!hasOwn(data.countries, id)) return null;
   const name = data.countries[id as CountryCode];
-  if (!name) return null;
 
   const tzMap = getTimezonesMap(data)[id as CountryCode] || {};
 
@@ -54,7 +53,7 @@ function buildTimezonesMap(data: CountriesAndTimezonesData): Record<
       for (const country of countries) {
         if (!result[country])
           Object.assign(result, {[country]: {current: [], all: []}});
-        if (tz.r === undefined) result[country].current.push(id);
+        if (!tz.r) result[country].current.push(id);
         result[country].all.push(id);
       }
 

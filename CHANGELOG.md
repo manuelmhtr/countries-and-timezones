@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- `getCountry()`, `getTimezone()` and `getTimezonesForCountry()` return `null` for names inherited from `Object.prototype`, such as `constructor`, `toString` or `__proto__`, instead of an empty object or array ([#170](https://github.com/manuelmhtr/countries-and-timezones/pull/170)).
+- `getAllTimezones()` no longer walks every timezone on each call once all of them are cached ([#169](https://github.com/manuelmhtr/countries-and-timezones/pull/169)).
+- Returned countries and timezones are now copies. Changing a returned object or array, including the object returned by `getAllTimezones({deprecated: true})`, no longer changes later results.
+- `getAllTimezones()` keys now always follow the data order. Before, timezones looked up earlier with `getTimezone()` came first.
+
 ## [3.12.0] - 2026-12-04
 
 ### Fixed

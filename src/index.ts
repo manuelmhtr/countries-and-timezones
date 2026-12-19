@@ -38,10 +38,9 @@ type DeprecatedTimezoneName = {
 }[TimezoneName];
 type CurrentTimezoneName = Exclude<TimezoneName, DeprecatedTimezoneName>;
 
-const totalTimezones = Object.keys(data.timezones).length;
+const timezoneNames = Object.keys(data.timezones) as TimezoneName[];
 const countries = {} as Record<CountryCode, InternalCountry>;
 const timezones = {} as Record<TimezoneName, Timezone>;
-let memoizedTimezones = 0;
 
 /**
  * Returns an object with the data of all countries.
@@ -120,12 +119,15 @@ export function getAllTimezones(
 export function getAllTimezones(
   options: Options = {},
 ): Record<TimezoneName, Timezone> {
-  if (totalTimezones !== memoizedTimezones)
-    for (const name of Object.keys(data.timezones)) {
-      getTimezone(name);
-    }
-
-  return deliverTimezones(timezones, options);
+  const {deprecated} = options || {};
+  return timezoneNames.reduce(
+    (result, name) => {
+      const timezone = getTimezone(name);
+      if (deprecated === true || !timezone.deprecated) result[name] = timezone;
+      return result;
+    },
+    {} as Record<TimezoneName, Timezone>,
+  );
 }
 
 export function getCountry(id: CountryCode, options?: Options): Country;
@@ -191,13 +193,18 @@ export function getTimezone(name: string): Timezone | null;
 export function getTimezone(name: TimezoneName | string): Timezone | null {
   if (!hasOwn(timezones, name))
     memoizeTimezone(buildTimezone(data as CountriesAndTimezonesData, name));
-  return hasOwn(timezones, name) ? {...timezones[name as TimezoneName]} : null;
+  return hasOwn(timezones, name)
+    ? copyTimezone(timezones[name as TimezoneName])
+    : null;
 }
 
 function memoizeTimezone(timezone: Timezone | null): void {
   if (!timezone) return;
   timezones[timezone.name] = timezone;
-  memoizedTimezones++;
+}
+
+function copyTimezone(timezone: Timezone): Timezone {
+  return {...timezone, countries: [...timezone.countries]};
 }
 
 /**
@@ -244,9 +251,9 @@ export function getCountriesForTimezone(
   tzName: TimezoneName | string,
   options: Options = {},
 ): Country[] {
-  const timezone = getTimezone(tzName) || ({} as Timezone);
-  const values = timezone.countries || [];
-  return values.map((c) => getCountry(c, options));
+  const timezone = getTimezone(tzName);
+  if (!timezone) return [];
+  return timezone.countries.map((c) => getCountry(c, options));
 }
 
 export function getCountryForTimezone(
@@ -326,34 +333,14 @@ export function getTimezonesForCountry(
 ): Timezone[] | null {
   const country = getCountry(countryId, options);
   if (!country) return null;
-  const values = country.timezones || [];
-  return values.map((timezone) => getTimezone(timezone));
+  return country.timezones.map((timezone) => getTimezone(timezone));
 }
 
-function deliverTimezones(
-  tzs: Record<TimezoneName, Timezone>,
-  options?: Options,
-): Record<TimezoneName, Timezone> {
-  const {deprecated} = options || {};
-  if (deprecated === true) return tzs;
-  return (Object.keys(tzs) as TimezoneName[]).reduce(
-    (previous, key) => {
-      if (!tzs[key].deprecated) Object.assign(previous, {[key]: tzs[key]});
-      return previous;
-    },
-    {} as Record<TimezoneName, Timezone>,
-  );
-}
-
-function deliverCountry(
-  country: InternalCountry | undefined,
-  options?: Options,
-): Country | null {
-  if (!country) return null;
+function deliverCountry(country: InternalCountry, options?: Options): Country {
   const {deprecated} = options || {};
   const {allTimezones, ...other} = country;
   const tz = deprecated ? country.allTimezones : country.timezones;
-  return {...other, timezones: tz};
+  return {...other, timezones: [...tz]};
 }
 
 const utilities = {
