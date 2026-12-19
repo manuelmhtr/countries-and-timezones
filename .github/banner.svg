@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="240" viewBox="0 0 880 240" role="img" aria-labelledby="title desc">
+  <title id="title">countries-and-timezones</title>
+  <desc id="desc">A globe with a clock, next to the library name and three example timezones with their UTC offsets.</desc>
+  <defs>
+    <radialGradient id="glowA" gradientUnits="userSpaceOnUse" cx="140" cy="20" r="460">
+      <stop offset="0" stop-color="#8b7bff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#8b7bff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" gradientUnits="userSpaceOnUse" cx="880" cy="240" r="420">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b7bff"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="titleFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e7eaf0"/>
+      <stop offset="0.55" stop-color="#a89cff"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <clipPath id="globeClip">
+      <circle cx="140" cy="120" r="78"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="880" height="240" rx="22" fill="#0a0c11"/>
+  <rect width="880" height="240" rx="22" fill="url(#glowA)"/>
+  <rect width="880" height="240" rx="22" fill="url(#glowB)"/>
+  <rect x="0.5" y="0.5" width="879" height="239" rx="21.5" fill="none" stroke="#222a38"/>
+
+  <!-- Globe -->
+  <circle cx="140" cy="120" r="92" fill="none" stroke="url(#accent)" stroke-opacity="0.18" stroke-width="10"/>
+  <circle cx="140" cy="120" r="78" fill="#11151d"/>
+  <g clip-path="url(#globeClip)" fill="none" stroke="#8b7bff" stroke-opacity="0.45" stroke-width="1.4">
+    <ellipse cx="140" cy="120" rx="26" ry="78"/>
+    <ellipse cx="140" cy="120" rx="54" ry="78"/>
+    <line x1="140" y1="42" x2="140" y2="198"/>
+    <line x1="62" y1="120" x2="218" y2="120"/>
+    <ellipse cx="140" cy="81" rx="68" ry="10"/>
+    <ellipse cx="140" cy="159" rx="68" ry="10"/>
+  </g>
+  <circle cx="140" cy="120" r="78" fill="none" stroke="url(#accent)" stroke-width="2.5"/>
+
+  <!-- Cities -->
+  <g fill="#2dd4bf">
+    <circle cx="104" cy="104" r="4"/>
+    <circle cx="186" cy="96" r="4"/>
+    <circle cx="150" cy="78" r="4"/>
+  </g>
+  <g fill="#2dd4bf" fill-opacity="0.25">
+    <circle cx="104" cy="104" r="9"/>
+    <circle cx="186" cy="96" r="9"/>
+    <circle cx="150" cy="78" r="9"/>
+  </g>
+
+  <!-- Clock hands -->
+  <g stroke="#e7eaf0" stroke-linecap="round">
+    <line x1="140" y1="120" x2="140" y2="82" stroke-width="5"/>
+    <line x1="140" y1="120" x2="170" y2="138" stroke-width="5"/>
+  </g>
+  <circle cx="140" cy="120" r="7" fill="#e7eaf0"/>
+  <circle cx="140" cy="120" r="3" fill="#8b7bff"/>
+
+  <!-- Title -->
+  <text x="270" y="96" fill="url(#titleFill)" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.2">countries-and-timezones</text>
+  <text x="272" y="130" fill="#8a93a6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">Countries and timezones for JavaScript, from the IANA database.</text>
+
+  <!-- Example timezones -->
+  <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14">
+    <g transform="translate(272 156)">
+      <rect width="196" height="36" rx="18" fill="#161b25" stroke="#222a38"/>
+      <text x="16" y="23" fill="#2dd4bf">MX</text>
+      <text x="44" y="23" fill="#e7eaf0">Mexico City</text>
+      <text x="180" y="23" fill="#8a93a6" text-anchor="end">-06</text>
+    </g>
+    <g transform="translate(480 156)">
+      <rect width="160" height="36" rx="18" fill="#161b25" stroke="#222a38"/>
+      <text x="16" y="23" fill="#2dd4bf">DE</text>
+      <text x="44" y="23" fill="#e7eaf0">Berlin</text>
+      <text x="144" y="23" fill="#8a93a6" text-anchor="end">+01</text>
+    </g>
+    <g transform="translate(652 156)">
+      <rect width="160" height="36" rx="18" fill="#161b25" stroke="#222a38"/>
+      <text x="16" y="23" fill="#2dd4bf">JP</text>
+      <text x="44" y="23" fill="#e7eaf0">Tokyo</text>
+      <text x="144" y="23" fill="#8a93a6" text-anchor="end">+09</text>
+    </g>
+  </g>
+</svg>

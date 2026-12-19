@@ -1,4 +1,6 @@
-# countries-and-timezones
+<h1 align="center">
+  <img src=".github/banner.svg" alt="countries-and-timezones" width="880">
+</h1>
 
 [![Tests](https://github.com/manuelmhtr/countries-and-timezones/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/manuelmhtr/countries-and-timezones/actions/workflows/tests.yml)
 ![NPM Downloads](https://img.shields.io/npm/dm/countries-and-timezones)
