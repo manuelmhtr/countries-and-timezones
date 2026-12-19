@@ -63,6 +63,9 @@ expectError(getCountryForTimezone(undefined));
 expectError(getCountryForTimezone(maybeNull));
 expectError(getCountryForTimezone(getCountryForTimezone));
 
+// Timezone.aliasOf tests
+expectType<TimezoneName | null>(getTimezone('UTC').aliasOf);
+
 // GetAllTimezones tests
 expectType<Record<TimezoneName, Timezone>>(getAllTimezones({deprecated: true}));
 expectAssignable<Record<'Africa/Accra', Timezone>>(

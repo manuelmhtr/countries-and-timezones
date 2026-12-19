@@ -9,8 +9,8 @@ export default function buildTimezone(
   if (!hasOwn(data.timezones, name)) return null;
   const timezone = data.timezones[name as TimezoneName];
 
-  const {a: aliasOf = null} = timezone as any;
-  const aliasTz = aliasOf ? data.timezones[aliasOf as TimezoneName] : {};
+  const {a: aliasOf = null} = timezone as {a?: TimezoneName};
+  const aliasTz = aliasOf ? data.timezones[aliasOf] : {};
   const tz = {
     ...aliasTz,
     ...data.timezones[name as TimezoneName],

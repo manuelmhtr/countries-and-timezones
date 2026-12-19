@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 - `getAllTimezones()` no longer walks every timezone on each call once all of them are cached ([#169](https://github.com/manuelmhtr/countries-and-timezones/pull/169)).
 - Returned countries and timezones are now copies. Changing a returned object or array, including the object returned by `getAllTimezones({deprecated: true})`, no longer changes later results.
 - `getAllTimezones()` keys now always follow the data order. Before, timezones looked up earlier with `getTimezone()` came first.
+- The `Timezone.aliasOf` type is now `TimezoneName | null` instead of an optional `TimezoneName`, matching the `null` the library has always returned for timezones that aren't aliases. Code that builds its own `Timezone` objects must now set `aliasOf`.
 
 ## [3.12.0] - 2026-12-04
 

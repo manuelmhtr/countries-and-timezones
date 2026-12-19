@@ -1072,7 +1072,7 @@ export declare type Timezone = {
     utcOffsetStr: string;
     dstOffset: number;
     dstOffsetStr: string;
-    aliasOf?: TimezoneName;
+    aliasOf: TimezoneName | null;
     deprecated?: boolean;
 };
 
