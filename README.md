@@ -1,419 +1,286 @@
 # countries-and-timezones
 
-![GitHub Actions Status](https://img.shields.io/github/actions/workflow/status/manuelmhtr/countries-and-timezones/tests.yml?branch=main)
+[![Tests](https://github.com/manuelmhtr/countries-and-timezones/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/manuelmhtr/countries-and-timezones/actions/workflows/tests.yml)
 ![NPM Downloads](https://img.shields.io/npm/dm/countries-and-timezones)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat)
 
-> Minimalistic library to work with countries and timezones data. Updated with the [IANA timezones database](https://www.iana.org/time-zones).
+> Look up countries and their timezones, and timezones and their countries. Small, dependency-free, and kept up to date with the [IANA Time Zone Database](https://www.iana.org/time-zones).
 
-## Usage
+```javascript
+import ct from "countries-and-timezones";
 
-### NodeJS
+ct.getCountry("DE");
+// { id: 'DE', name: 'Germany', timezones: [ 'Europe/Berlin', 'Europe/Zurich' ] }
 
-Install with npm or yarn:
-
-```bash
-npm install --save countries-and-timezones
+ct.getCountryForTimezone("Asia/Tokyo").name;
+// 'Japan'
 ```
 
-### Browser
+- **Complete:** 248 countries and every timezone in the IANA database.
+- **Small:** about 10 kB gzipped, with no dependencies.
+- **Typed:** TypeScript types included. Country codes and timezone names are checked at compile time.
+- **Works everywhere:** Node.js (ESM and CommonJS) and browsers.
 
-Add the following script to your project (only ~9kb):
+## Contents
+
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [API](#api)
+- [Data models](#data-models)
+- [Deprecated timezones](#deprecated-timezones)
+- [TypeScript](#typescript)
+- [Limitations](#limitations)
+
+## Installation
+
+```bash
+npm install countries-and-timezones
+```
+
+Or load it in the browser from a CDN. The script defines a global variable named `ct`:
 
 ```html
-<!-- Latest version -->
-<script
-  src="https://cdn.jsdelivr.net/gh/manuelmhtr/countries-and-timezones@latest/dist/index.min.js"
-  type="text/javascript"
-></script>
-
-<!-- Or specify a version -->
-<script
-  src="https://cdn.jsdelivr.net/gh/manuelmhtr/countries-and-timezones@v3.8.0/dist/index.min.js"
-  type="text/javascript"
-></script>
-
-<!-- This will export a variable named "ct": -->
-<script type="text/javascript">
-  var data = ct.getCountry("MX");
-  console.log(data);
+<script src="https://cdn.jsdelivr.net/gh/manuelmhtr/countries-and-timezones@v3.13.0/dist/index.min.js"></script>
+<script>
+  console.log(ct.getCountry("MX").name); // 'Mexico'
 </script>
+```
+
+Replace `v3.13.0` with `latest` to always get the newest version.
+
+## Quick start
+
+```javascript
+// ES modules
+import ct from "countries-and-timezones";
+// or import only what you need:
+import { getCountry, getTimezone } from "countries-and-timezones";
+
+// CommonJS
+const ct = require("countries-and-timezones");
+```
+
+```javascript
+// Which timezones does Chile use?
+ct.getTimezonesForCountry("CL").map((tz) => tz.name);
+// [ 'America/Coyhaique', 'America/Punta_Arenas', 'America/Santiago', 'Pacific/Easter' ]
+
+// What is the UTC offset of India?
+ct.getTimezone("Asia/Kolkata").utcOffsetStr;
+// '+05:30'
+
+// Is this a valid timezone? (unknown names return null)
+ct.getTimezone("Mars/Olympus_Mons");
+// null
 ```
 
 ## API
 
-### `.getCountry(id, options = {})`
+| Function                                                                          | Returns                                   |
+| --------------------------------------------------------------------------------- | ----------------------------------------- |
+| [`getCountry(id, options?)`](#getcountryid-options)                               | One country, or `null`                    |
+| [`getTimezone(name)`](#gettimezonename)                                           | One timezone, or `null`                   |
+| [`getAllCountries(options?)`](#getallcountriesoptions)                            | All countries, keyed by code              |
+| [`getAllTimezones(options?)`](#getalltimezonesoptions)                            | All timezones, keyed by name              |
+| [`getTimezonesForCountry(id, options?)`](#gettimezonesforcountryid-options)       | The timezones of a country, or `null`     |
+| [`getCountriesForTimezone(name, options?)`](#getcountriesfortimezonename-options) | The countries that use a timezone         |
+| [`getCountryForTimezone(name, options?)`](#getcountryfortimezonename-options)     | The main country of a timezone, or `null` |
 
-Returns a country referenced by its `id`.
+Every function returns a fresh copy, so you can change the result without affecting later calls.
 
-Accepts a parameter with [`options`](#options).
+### Options
 
-#### Example
+Functions that accept `options` take one setting:
 
-```javascript
-const ct = require("countries-and-timezones");
+| Option       | Type    | Default | Description                                                                                        |
+| ------------ | ------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `deprecated` | boolean | `false` | Include [deprecated timezones](#deprecated-timezones) in the result. By default they are left out. |
 
-const country = ct.getCountry("DE");
-console.log(country);
+### `getCountry(id, options?)`
 
-/*
-Prints:
-
-{
-  id: 'DE',
-  name: 'Germany',
-  timezones: [ 'Europe/Berlin', 'Europe/Zurich' ]
-}
-
-*/
-```
-
-### `.getTimezone(name)`
-
-Returns a timezone referenced by its `name`.
-
-#### Example
+Returns the country with the given [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code, or `null` if there is none.
 
 ```javascript
-const ct = require("countries-and-timezones");
+ct.getCountry("DE");
+// { id: 'DE', name: 'Germany', timezones: [ 'Europe/Berlin', 'Europe/Zurich' ] }
 
-const timezone = ct.getTimezone("America/Los_Angeles");
-console.log(timezone);
-
-/*
-Prints:
-
-{
-  name: 'America/Los_Angeles',
-  countries: [ 'US' ],
-  utcOffset: -480,
-  utcOffsetStr: '-08:00',
-  dstOffset: -420,
-  dstOffsetStr: '-07:00',
-  aliasOf: null
-}
-
-*/
+ct.getCountry("DE", { deprecated: true });
+// { id: 'DE', name: 'Germany', timezones: [ 'Europe/Berlin', 'Europe/Busingen', 'Europe/Zurich' ] }
 ```
 
-### `.getAllCountries(options = {})`
+### `getTimezone(name)`
 
-Returns an object with the data of all countries.
-
-Accepts a parameter with [`options`](#options).
-
-#### Example
+Returns the timezone with the given [tz database name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), or `null` if there is none. Deprecated timezones are always found by name.
 
 ```javascript
-const ct = require("countries-and-timezones");
-
-const countries = ct.getAllCountries();
-console.log(countries);
-
-/*
-Prints:
-
-{
-  AD: {
-    id: 'AD',
-    name: 'Andorra',
-    timezones: [ 'Europe/Andorra' ]
-  },
-  AE: {
-    id: 'AE',
-    name: 'United Arab Emirates',
-    timezones: [ 'Asia/Dubai' ]
-  },
-  AF: {
-    id: 'AF',
-    name: 'Afghanistan',
-    timezones: [ 'Asia/Kabul' ]
-  },
-  AG: {
-    id: 'AG',
-    name: 'Antigua and Barbuda',
-    timezones: [ 'America/Puerto_Rico' ]
-  },
-  ...
-}
-
-*/
+ct.getTimezone("America/Los_Angeles");
+// {
+//   name: 'America/Los_Angeles',
+//   countries: [ 'US' ],
+//   utcOffset: -480,
+//   utcOffsetStr: '-08:00',
+//   dstOffset: -420,
+//   dstOffsetStr: '-07:00',
+//   aliasOf: null
+// }
 ```
 
-### `.getAllTimezones(options = {})`
+### `getAllCountries(options?)`
 
-Returns an object with the data of all timezones.
-
-Accepts a parameter with [`options`](#options).
-
-#### Example
+Returns an object with every country, keyed by country code.
 
 ```javascript
-const ct = require("countries-and-timezones");
-
-const timezones = ct.getAllTimezones();
-console.log(timezones);
-
-/*
-Prints:
-
-{
-  "Africa/Abidjan": {
-    "name": "Africa/Abidjan",
-    "countries": [
-      "CI", "BF", "GH",
-      "GM", "GN", "ML",
-      "MR", "SH", "SL",
-      "SN", "TG"
-    ],
-    "utcOffset": 0,
-    "utcOffsetStr": "+00:00",
-    "dstOffset": 0,
-    "dstOffsetStr": "+00:00",
-    "aliasOf": null
-  },
-  "Africa/Algiers": {
-    "name": "Africa/Algiers",
-    "countries": [
-      "DZ"
-    ],
-    "utcOffset": 60,
-    "utcOffsetStr": "+01:00",
-    "dstOffset": 60,
-    "dstOffsetStr": "+01:00",
-    "aliasOf": null
-  },
-  "Africa/Bissau": {
-    "name": "Africa/Bissau",
-    "countries": [
-      "GW"
-    ],
-    "utcOffset": 0,
-    "utcOffsetStr": "+00:00",
-    "dstOffset": 0,
-    "dstOffsetStr": "+00:00",
-    "aliasOf": null
-  },
-  ...
-}
-
-*/
+ct.getAllCountries();
+// {
+//   AD: { id: 'AD', name: 'Andorra', timezones: [ 'Europe/Andorra' ] },
+//   AE: { id: 'AE', name: 'United Arab Emirates', timezones: [ 'Asia/Dubai' ] },
+//   ...
+// }
 ```
 
-### `.getTimezonesForCountry(id, options = {})`
+### `getAllTimezones(options?)`
 
-Returns an array with all the timezones of a country given its `id`.
-
-Accepts a parameter with [`options`](#options).
-
-#### Example
+Returns an object with every timezone, keyed by name. Pass `{ deprecated: true }` to include deprecated timezones.
 
 ```javascript
-const ct = require("countries-and-timezones");
-
-const timezones = ct.getTimezonesForCountry("MX");
-console.log(timezones);
-
-/*
-Prints:
-
-[
-  {
-    "name": "America/Bahia_Banderas",
-    "countries": [ "MX" ],
-    "utcOffset": -360,
-    "utcOffsetStr": "-06:00",
-    "dstOffset": -300,
-    "dstOffsetStr": "-05:00",
-    "aliasOf": null
-  },
-  {
-    "name": "America/Cancun",
-    "countries": [ "MX" ],
-    "utcOffset": -300,
-    "utcOffsetStr": "-05:00",
-    "dstOffset": -300,
-    "dstOffsetStr": "-05:00",
-    "aliasOf": null
-  },
-  {
-    "name": "America/Chihuahua",
-    "countries": [ "MX" ],
-    "utcOffset": -420,
-    "utcOffsetStr": "-07:00",
-    "dstOffset": -360,
-    "dstOffsetStr": "-06:00",
-    "aliasOf": null
-  },
-  ...
-}
-
-*/
+ct.getAllTimezones();
+// {
+//   'Africa/Abidjan': { name: 'Africa/Abidjan', countries: [ 'CI', 'BF', 'GH', ... ], utcOffset: 0, ... },
+//   'Africa/Algiers': { name: 'Africa/Algiers', countries: [ 'DZ' ], utcOffset: 60, ... },
+//   ...
+// }
 ```
 
-### `.getCountriesForTimezone(name, options = {})`
+### `getTimezonesForCountry(id, options?)`
 
-Returns a list of the countries that uses a timezone given its `name`. When a timezone has multiple countries **the first element is more relevant** due to its geographical location.
-
-Accepts a parameter with [`options`](#options).
-
-#### Example
+Returns the timezones used in a country, or `null` if the country doesn't exist.
 
 ```javascript
-const ct = require("countries-and-timezones");
-
-const timezone = ct.getCountriesForTimezone("Europe/Zurich");
-console.log(timezone);
-
-/*
-Prints:
-
-[
-  {
-    "id": "CH",
-    "name": "Switzerland",
-    "timezones": [
-      "Europe/Zurich"
-    ]
-  },
-  {
-    "id": "DE",
-    "name": "Germany",
-    "timezones": [
-      "Europe/Berlin",
-      "Europe/Zurich"
-    ]
-  },
-  {
-    "id": "LI",
-    "name": "Liechtenstein",
-    "timezones": [
-      "Europe/Zurich"
-    ]
-  }
-]
-
-*/
+ct.getTimezonesForCountry("CL");
+// [
+//   { name: 'America/Coyhaique', countries: [ 'CL' ], utcOffset: -180, ... },
+//   { name: 'America/Punta_Arenas', countries: [ 'CL' ], utcOffset: -180, ... },
+//   { name: 'America/Santiago', countries: [ 'CL' ], utcOffset: -240, ... },
+//   { name: 'Pacific/Easter', countries: [ 'CL' ], utcOffset: -360, ... }
+// ]
 ```
 
-### `.getCountryForTimezone(name, options = {})`
+### `getCountriesForTimezone(name, options?)`
 
-Returns a the most relevant country (due to its geographical location) that uses a timezone given its `name`.
-
-Accepts a parameter with [`options`](#options).
-
-#### Example
+Returns the countries that use a timezone, or an empty array if the timezone doesn't exist. When several countries share a timezone, **the first one is the most relevant**: usually the country the timezone is named after or located in.
 
 ```javascript
-const ct = require("countries-and-timezones");
-
-const timezone = ct.getCountryForTimezone("Europe/Zurich");
-console.log(timezone);
-
-/*
-Prints:
-
-{
-  "id": "CH",
-  "name": "Switzerland",
-  "timezones": [
-    "Europe/Zurich"
-  ]
-}
-
-*/
+ct.getCountriesForTimezone("Europe/Zurich");
+// [
+//   { id: 'CH', name: 'Switzerland', timezones: [ 'Europe/Zurich' ] },
+//   { id: 'DE', name: 'Germany', timezones: [ 'Europe/Berlin', 'Europe/Zurich' ] },
+//   { id: 'LI', name: 'Liechtenstein', timezones: [ 'Europe/Zurich' ] }
+// ]
 ```
 
-### `options`
+### `getCountryForTimezone(name, options?)`
 
-Available options for functions are:
+Returns only the most relevant country of a timezone (the first one from `getCountriesForTimezone`), or `null` if there is none.
 
-| Parameter    | Type    | Description                                                                                                          |
-| ------------ | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| `deprecated` | Boolean | Indicates if the result should include deprecated timezones or not. By default no deprecated timezones are included. |
+```javascript
+ct.getCountryForTimezone("Europe/Zurich");
+// { id: 'CH', name: 'Switzerland', timezones: [ 'Europe/Zurich' ] }
+```
 
 ## Data models
 
 ### Country
 
-A country is defined by the following parameters:
-
-| Parameter   | Type          | Description                                                              |
-| ----------- | ------------- | ------------------------------------------------------------------------ |
-| `id`        | String        | The country [ISO 3166-1 code](https://es.wikipedia.org/wiki/ISO_3166-1). |
-| `name`      | String        | Preferred name of the country.                                           |
-| `timezones` | Array[String] | The list of timezones used in the country.                               |
-
-```javascript
-{
-  id: 'MX',
-  name: 'Mexico',
-  timezones: [
-    'America/Bahia_Banderas',
-    'America/Cancun',
-    'America/Chihuahua',
-    'America/Hermosillo',
-    'America/Matamoros',
-    'America/Mazatlan',
-    'America/Merida',
-    'America/Mexico_City',
-    'America/Monterrey',
-    'America/Ojinaga',
-    'America/Tijuana'
-  ]
-}
-```
+| Property    | Type     | Description                                                                                                  |
+| ----------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `id`        | string   | The [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code, such as `MX`.       |
+| `name`      | string   | The country's name in English.                                                                               |
+| `timezones` | string[] | The names of the timezones used in the country. Deprecated ones are only listed with `{ deprecated: true }`. |
 
 ### Timezone
 
-Offsets are static summaries, not date-specific values. This library does not
-provide historical transitions or calculate the offset for a particular date.
+| Property       | Type           | Description                                                                                                                                                           |
+| -------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | string         | The [tz database name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), such as `America/New_York`.                                                     |
+| `countries`    | string[]       | Codes of the countries that use it, most relevant first. Empty for `Etc/*`, `GMT` and `UTC`.                                                                          |
+| `utcOffset`    | number         | Standard offset from UTC, in **minutes**. For example, `-300` for UTC-05:00.                                                                                          |
+| `utcOffsetStr` | string         | The same offset as text, formatted `±hh:mm`.                                                                                                                          |
+| `dstOffset`    | number         | Offset from UTC during [daylight saving time](https://en.wikipedia.org/wiki/Daylight_saving_time), in **minutes**. Equal to `utcOffset` when the timezone has no DST. |
+| `dstOffsetStr` | string         | The same DST offset as text, formatted `±hh:mm`.                                                                                                                      |
+| `aliasOf`      | string \| null | If this name is an alias, the name of the timezone it points to. `null` for primary timezones.                                                                        |
+| `deprecated`   | `true`         | Present only on [deprecated timezones](#deprecated-timezones).                                                                                                        |
 
-A timezone is defined by the following parameters:
+## Deprecated timezones
 
-| Parameter      | Type     | Description                                                                                                                                                                                                                                                                                                                     |
-| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | String   | The name of the timezone, from [tz database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).                                                                                                                                                                                                                     |
-| `countries`    | [String] | A list of [ISO 3166-1 codes](https://es.wikipedia.org/wiki/ISO_3166-1) of the countries where it's used. `Etc/*`, `GMT` and `UTC` timezones don't have associated countries.                                                                                                                                                    |
-| `utcOffset`    | Number   | The difference in **minutes** between the timezone and [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time).                                                                                                                                                                                                         |
-| `utcOffsetStr` | String   | The difference in hours and minutes between the timezone and [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time), expressed as string with format: `±[hh]:[mm]`.                                                                                                                                                    |
-| `dstOffset`    | Number   | The difference in **minutes** between the timezone and [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) during daylight saving time ([DST](https://en.wikipedia.org/wiki/Daylight_saving_time)). When `utcOffset` and `dstOffset` are the same, means that the timezone does not observe a daylight saving time. |
-| `dstOffsetStr` | String   | The difference in hours and minutes between the timezone and [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) during daylight saving time ([DST](https://en.wikipedia.org/wiki/Daylight_saving_time), expressed as string with format: `±[hh]:[mm]`.                                                             |
-| `aliasOf`      | String   | The `name` of a primary timezone in case this is an alias. `null` means this is a primary timezone.                                                                                                                                                                                                                             |
-| `deprecated`   | Boolean  | `true` when the timezone has been deprecated, otherwise this property is not returned.                                                                                                                                                                                                                                          |
+The IANA database keeps old timezone names working for backward compatibility, even after replacing them. For example, `Asia/Tel_Aviv` is an old name for `Asia/Jerusalem`, and `UTC` is an alias of `Etc/UTC`. This library marks those names with `deprecated: true`:
 
 ```javascript
-{
-  name: 'Asia/Tel_Aviv',
-  countries: [ 'IL' ],
-  utcOffset: 120,
-  utcOffsetStr: '+02:00',
-  dstOffset: 180,
-  dstOffsetStr: '+03:00',
-  aliasOf: 'Asia/Jerusalem',
-  deprecated: true
-}
+ct.getTimezone("Asia/Tel_Aviv");
+// {
+//   name: 'Asia/Tel_Aviv',
+//   countries: [ 'IL' ],
+//   utcOffset: 120,
+//   utcOffsetStr: '+02:00',
+//   dstOffset: 180,
+//   dstOffsetStr: '+03:00',
+//   aliasOf: 'Asia/Jerusalem',
+//   deprecated: true
+// }
 ```
+
+- `getTimezone()` always finds deprecated timezones, so stored names keep working.
+- Lists (`getAllTimezones()`, a country's `timezones`, and so on) leave them out unless you pass `{ deprecated: true }`.
+- For new data, prefer the timezone in `aliasOf`.
+
+## TypeScript
+
+Types are included; there is nothing extra to install.
+
+```typescript
+import {
+  getCountry,
+  getTimezone,
+  type Country,
+  type CountryCode,
+  type Timezone,
+  type TimezoneName,
+} from "countries-and-timezones";
+
+const germany = getCountry("DE"); // Country: a known code is never null
+const fromUser = getCountry(input); // Country | null: any other string may not exist
+
+const code: CountryCode = "MX"; // ✓
+const zone: TimezoneName = "Europe/Paris"; // ✓
+const typo: TimezoneName = "Europe/Pariss"; // ✗ compile-time error
+```
+
+`getAllTimezones()` is typed precisely too: deprecated names are optional keys in the result, unless you pass `{ deprecated: true }`.
+
+## Limitations
+
+- **Offsets are fixed summaries.** `utcOffset` and `dstOffset` describe a timezone's current rules. They don't tell you whether DST is in effect on a given date, and there is no history of past changes. To get the offset at a specific moment, use [`Intl.DateTimeFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat) or a date library.
+- **Names are in English only.** For translated country names, see [`Intl.DisplayNames`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames).
+- **Data follows releases.** Timezone rules change a few times a year. Update the package to get the latest IANA data; the [changelog](CHANGELOG.md) lists what changed in each version.
 
 ## Related projects
 
-- [countries-db](https://www.npmjs.com/package/countries-db): Minimalistic lib with countries data.
-- [location-by-ip](https://www.npmjs.com/package/location-by-ip): Get the location of any IP address.
-
-## Support
-
-Consider [sponsoring this project](https://github.com/sponsors/manuelmhtr).
+- [countries-db](https://www.npmjs.com/package/countries-db): minimal library with country data.
+- [location-by-ip](https://www.npmjs.com/package/location-by-ip): get the location of any IP address.
 
 ## Working on something more complex?
 
 Meet [Spott](https://spott.dev):
 
-- **Search any city, country or administrative division** in the world. By full strings or autocompletion.
-- Find a place by an IP address.
-- Access to more than 240,000 geographical places. In more than 20 languages.
+- **Search any city, country or administrative division** in the world, by full name or with autocomplete.
+- Find a place from an IP address.
+- Access more than 240,000 places, in more than 20 languages.
 
 [![Spott API for cities, countries and administrative divisions](https://spott-assets.s3.amazonaws.com/marketing/banner-720px.png)](https://spott.dev)
 
+## Support
+
+If this library saves you time, consider [sponsoring the project](https://github.com/sponsors/manuelmhtr).
+
 ## License
 
-MIT
+[MIT](LICENSE)
